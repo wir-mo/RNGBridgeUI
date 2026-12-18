@@ -90,7 +90,21 @@
                 <v-container>
                     <template v-if="!displaySettings">
                         <v-row>
-                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
+                            <v-col v-if="isDetecting" cols="12">
+                                <v-card
+                                    title="Looking for a device…"
+                                    loading="primary"
+                                >
+                                    <v-card-text>
+                                        Connect your device to RNGBridge. It
+                                        restarts once the device was found. If
+                                        this takes longer than a minute, check
+                                        the wiring or select the device type in
+                                        the settings.
+                                    </v-card-text>
+                                </v-card>
+                            </v-col>
+                            <v-col v-if="isControllerDevice || isInverterDevice" cols="12" sm="6" md="4">
                                 <v-card>
                                     <v-card-title class="d-flex align-center">
                                         <v-icon
@@ -234,7 +248,7 @@
                                     </v-list>
                                 </v-card>
                             </v-col>
-                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
+                            <v-col v-if="isControllerDevice || isInverterDevice" cols="12" sm="6" md="4">
                                 <v-card>
                                     <v-card-title class="d-flex align-center">
                                         <v-icon size="24">
@@ -980,6 +994,13 @@
                                     <v-btn class="mt-4" @click="api_save_device"
                                         >Save Device config</v-btn
                                     >
+                                    <v-btn
+                                        class="mt-4 ml-sm-4"
+                                        variant="text"
+                                        :disabled="isDetecting"
+                                        @click="api_detect_device"
+                                        >Detect device</v-btn
+                                    >
                                 </v-expansion-panel-text>
                             </v-expansion-panel>
 
@@ -1383,6 +1404,7 @@ export default {
                 },
             ],
             deviceOptions: [
+                { text: "Auto detect", value: "auto" },
                 { text: "Dummy (test data)", value: "dummy" },
                 { text: "Renogy controller", value: "renogy" },
                 { text: "Renogy battery", value: "renogyBattery" },
@@ -1466,12 +1488,20 @@ export default {
             return this.deviceType === "renogyBattery";
         },
 
+        isDetecting() {
+            return this.deviceType === "auto";
+        },
+
         isInverterDevice() {
             return this.deviceType === "renogyInverter";
         },
 
         isControllerDevice() {
-            return !this.isBatteryDevice && !this.isInverterDevice;
+            return (
+                !this.isBatteryDevice &&
+                !this.isInverterDevice &&
+                !this.isDetecting
+            );
         },
 
         inverter_state() {

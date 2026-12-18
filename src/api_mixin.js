@@ -683,6 +683,9 @@ export const api_mixin = {
 
             this.api_save(devConfig);
         },
+        api_detect_device() {
+            this.api_save({ dev: { type: "auto" } });
+        },
         api_save_wifi() {
             this.api_save({ wifi: this.config.wifi });
         },
