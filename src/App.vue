@@ -55,14 +55,9 @@
                         <v-btn
                             color="primary"
                             variant="text"
-                            :href="
-                                'https://github.com/enwi/RNGBridgeDoc/releases/download/' +
-                                status.ota.status +
-                                '/RNGBridge.ino.bin'
-                            "
-                            target="_blank"
+                            @click="show_update"
                         >
-                            Download
+                            Show
                         </v-btn>
                     </template>
                 </v-banner>
@@ -749,7 +744,7 @@
                         </v-row>
                     </template>
                     <template v-else>
-                        <v-expansion-panels>
+                        <v-expansion-panels v-model="settingsPanel">
                             <v-expansion-panel>
                                 <v-expansion-panel-title>
                                     <v-row no-gutters>
@@ -1156,7 +1151,7 @@
                                 </v-expansion-panel-text>
                             </v-expansion-panel>
 
-                            <v-expansion-panel>
+                            <v-expansion-panel value="update">
                                 <v-expansion-panel-title v-slot="{ expanded }">
                                     <v-row no-gutters>
                                         <v-col cols="4">Software update</v-col>
@@ -1169,7 +1164,7 @@
                                                 >
                                                     <v-col cols="6"
                                                         >Software Version:
-                                                        2.12.0</v-col
+                                                        {{ status.version || "—" }}</v-col
                                                     >
                                                 </v-row>
                                             </v-fade-transition>
@@ -1184,6 +1179,18 @@
                                     </v-row>
                                 </v-expansion-panel-title>
                                 <v-expansion-panel-text>
+                                    <software-update
+                                        :current="status.version"
+                                        :uptime="status.uptime"
+                                        :uploaded="Number(status.ota.progress)"
+                                        @finished="status.ota.progress = 0"
+                                    ></software-update>
+
+                                    <v-divider class="my-6"></v-divider>
+
+                                    <div class="text-subtitle-1 mb-2">
+                                        Manual update
+                                    </div>
                                     <v-file-input
                                         label="Select software binary to upload"
                                         accept=".bin, application/octet-stream"
@@ -1211,6 +1218,7 @@
 
 <script>
 import { api_mixin } from "@/api_mixin";
+import SoftwareUpdate from "@/SoftwareUpdate.vue";
 import { capitalize, sec_to_human } from "@/utils";
 import {
     mdiGithub,
@@ -1244,7 +1252,7 @@ export default {
     name: "App",
     mixins: [api_mixin],
     components: {
-        // Navbar,
+        SoftwareUpdate,
     },
     data() {
         return {
@@ -1273,6 +1281,7 @@ export default {
             mdiLightningBolt: mdiLightningBolt,
 
             displaySettings: false,
+            settingsPanel: undefined,
             wifiOptions: [
                 {
                     text: "Client",
@@ -1499,6 +1508,10 @@ export default {
                 .filter((value) => typeof value === "number")
                 .map((value) => `${value.toFixed(1)} °C`);
             return temperatures.length ? temperatures.join(", ") : "—";
+        },
+        show_update() {
+            this.displaySettings = true;
+            this.settingsPanel = "update";
         },
         toggle_out(output, value) {
             const json = {};

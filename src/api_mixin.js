@@ -18,6 +18,8 @@ export const api_mixin = {
                 },
                 // Live device type reported by the firmware
                 type: null,
+                // Installed software version
+                version: null,
                 uptime: 0,
                 heap: 0,
                 // MQTT status
@@ -192,6 +194,11 @@ export const api_mixin = {
                     const rssi = json["rssi"];
                     if (rssi != null) {
                         this.status.network.rssi = rssi;
+                    }
+
+                    const version = json["ver"];
+                    if (version != null) {
+                        this.status.version = version;
                     }
 
                     const deviceType = json["t"];
@@ -751,7 +758,9 @@ export const api_mixin = {
                 .catch((error) => {
                     this.status.ota.progress = 0;
                     this.m_dialog.headline = "Error";
-                    this.m_dialog.message = `The software update failed.\n${error}`;
+                    this.m_dialog.message = `The software update failed.\n${
+                        error.response?.data || error
+                    }`;
                     this.m_dialog.show = true;
                 });
         },
