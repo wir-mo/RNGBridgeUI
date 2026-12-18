@@ -7,17 +7,21 @@ jobs:
     runs-on: ubuntu-latest
     name: Build
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '14'
+          node-version: '22'
+          cache: npm
 
-      - run: npm install
+      - run: npm ci
 
-      - name: Set up Python 3.9
-        uses: actions/setup-python@v2
+      - name: lint UI
+        run: npm run lint
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.9
+          python-version: '3.12'
 
       - name: compile web files
         run: |
@@ -37,9 +41,9 @@ jobs:
         run: |
           mv cpp cpp.old
           mkdir cpp
-          cp ./dist/build.html ./cpp/build.html
+          cp ./dist/index.html ./cpp/index.html
           cd ./cpp/
-          gzip -9 -n build.html
-          python ../tools/bin2c.py --progmem build.html.gz
-          rm -f build.html.gz
+          gzip -9 -n index.html
+          python ../tools/bin2c.py --progmem index.html.gz
+          rm -f index.html.gz
           cd ..

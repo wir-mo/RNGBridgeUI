@@ -1,23 +1,14 @@
-import Vue from 'vue'
-import App from './App.vue'
+import { createApp } from "vue";
+import App from "./App.vue";
 
 
-if (process.env.NODE_ENV === "development") {
+if (import.meta.env.DEV) {
 	import('./esp-api-mock')
 		.then((file) => {
 			file.makeServer()
 		});
 }
 
-Vue.config.productionTip = false
+import vuetify from "./plugins/vuetify";
 
-import { capitalize, sec_to_human } from "./utils"
-import vuetify from './plugins/vuetify'
-
-Vue.filter('capitalize', capitalize)
-Vue.filter('sec_to_human', sec_to_human)
-
-new Vue({
-	vuetify,
-	render: h => h(App)
-}).$mount('#app')
+createApp(App).use(vuetify).mount("#app");

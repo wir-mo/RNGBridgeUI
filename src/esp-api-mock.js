@@ -1,4 +1,3 @@
-// eslint-disable-next-line no-unused-vars
 import {createServer} from 'miragejs'
 
 // const startTime = Date.now()

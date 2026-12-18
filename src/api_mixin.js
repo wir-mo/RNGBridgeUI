@@ -16,6 +16,8 @@ export const api_mixin = {
                     progress: 0,
                     size: 0,
                 },
+                // Live device type reported by the firmware
+                type: null,
                 uptime: 0,
                 heap: 0,
                 // MQTT status
@@ -194,7 +196,7 @@ export const api_mixin = {
 
                     const deviceType = json["t"];
                     if (deviceType != null) {
-                        this.config.dev.type = deviceType;
+                        this.status.type = deviceType;
                     }
 
                     this.checkForBatteryData(json);

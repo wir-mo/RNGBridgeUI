@@ -1,6 +1,6 @@
 <template>
     <v-app>
-        <v-app-bar app color="primary" dark>
+        <v-app-bar color="primary">
             <div class="d-flex align-center">
                 <v-btn
                     class="ma-2"
@@ -9,15 +9,11 @@
                     href="https://github.com/enwi/RNGBridgeDoc"
                     target="_blank"
                 >
-                    <v-icon color="white" large>{{ mdiGithub }}</v-icon>
+                    <v-icon color="white" size="large">{{ mdiGithub }}</v-icon>
                 </v-btn>
             </div>
 
-            <v-spacer></v-spacer>
-
-            <v-toolbar-title>{{ config.dev.name }}</v-toolbar-title>
-
-            <v-spacer></v-spacer>
+            <v-toolbar-title class="text-center">{{ config.dev.name }}</v-toolbar-title>
 
             <v-btn
                 v-if="!displaySettings"
@@ -25,7 +21,7 @@
                 color="secondary"
                 @click="displaySettings = true"
             >
-                <v-icon color="white" large>{{ mdiCog }}</v-icon>
+                <v-icon color="white" size="large">{{ mdiCog }}</v-icon>
             </v-btn>
             <v-btn
                 v-else
@@ -33,29 +29,32 @@
                 color="secondary"
                 @click="displaySettings = false"
             >
-                <v-icon color="white" large>{{ mdiHome }}</v-icon>
+                <v-icon color="white" size="large">{{ mdiHome }}</v-icon>
             </v-btn>
         </v-app-bar>
 
         <v-main>
             <v-container>
-                <v-banner single-line>
-                    <!-- <v-icon :color="info_panel.color" slot="icon" size="36"> -->
-                    <v-icon :color="info_panel.color" size="36">
-                        {{ info_panel.icon }}
-                    </v-icon>
-                    {{ info_panel.message }}
+                <v-banner lines="one">
+                    <template #prepend>
+                        <v-icon :color="info_panel.color" size="36">
+                            {{ info_panel.icon }}
+                        </v-icon>
+                    </template>
+                    <v-banner-text>{{ info_panel.message }}</v-banner-text>
                 </v-banner>
 
-                <v-banner single-line v-if="status.ota.status">
-                    <v-icon color="primary" size="36">
-                        {{ mdiDownload }}
-                    </v-icon>
-                    Update available (V{{ status.ota.status }})
+                <v-banner v-if="status.ota.status" lines="one">
+                    <template #prepend>
+                        <v-icon color="primary" size="36">
+                            {{ mdiDownload }}
+                        </v-icon>
+                    </template>
+                    <v-banner-text>Update available (V{{ status.ota.status }})</v-banner-text>
                     <template v-slot:actions>
                         <v-btn
                             color="primary"
-                            text
+                            variant="text"
                             :href="
                                 'https://github.com/enwi/RNGBridgeDoc/releases/download/' +
                                 status.ota.status +
@@ -73,18 +72,19 @@
                     v-model="m_dialog.show"
                     max-width="600"
                 >
-                    <template v-slot:default="dialog">
+                    <template #default>
                         <v-card>
-                            <v-toolbar class="text-h5" color="primary" dark>{{
-                                m_dialog.headline
-                            }}</v-toolbar>
+                            <v-toolbar
+                                color="primary"
+                                :title="m_dialog.headline"
+                            ></v-toolbar>
                             <v-card-text>
                                 <div class="text-h6 pa-12">
                                     {{ m_dialog.message }}
                                 </div>
                             </v-card-text>
                             <v-card-actions class="justify-end">
-                                <v-btn text @click="dialog.value = false"
+                                <v-btn variant="text" @click="m_dialog.show = false"
                                     >Close</v-btn
                                 >
                             </v-card-actions>
@@ -92,12 +92,12 @@
                     </template>
                 </v-dialog>
 
-                <v-container grid-list-lg>
+                <v-container>
                     <template v-if="!displaySettings">
-                        <v-layout row wrap>
-                            <v-flex v-if="!isBatteryDevice" xs12 sm6 md4>
+                        <v-row>
+                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon
                                             :color="battery_color"
                                             size="24"
@@ -107,63 +107,62 @@
                                         <v-toolbar-title class="text-h6 pl-3">
                                             Battery
                                         </v-toolbar-title>
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Capacity:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Capacity:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{ status.b.charge }} %
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Voltage:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Voltage:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{
                                                     status.b.voltage.toFixed(2)
                                                 }}
                                                 V
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Current:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Current:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{
                                                     status.b.current.toFixed(2)
                                                 }}
                                                 A
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Temperature:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Temperature:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{ status.b.temperature }} °C
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                            <v-flex v-if="!isBatteryDevice" xs12 sm6 md4>
+                            </v-col>
+                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <!-- <v-btn icon :color="status.o.l ? 'green' : 'red'"> -->
                                         <v-btn
                                             icon
+                                            variant="text"
+                                            size="32"
+                                            class="ml-n1"
                                             @click="
                                                 toggle_out('load', !status.o.l)
                                             "
@@ -176,42 +175,39 @@
                                                 }}
                                             </v-icon>
                                         </v-btn>
-                                        <v-toolbar-title class="text-h6 pl-0">
+                                        <v-toolbar-title class="text-h6 pl-2">
                                             Load
                                         </v-toolbar-title>
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Voltage:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Voltage:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{
                                                     status.l.voltage.toFixed(2)
                                                 }}
                                                 V
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Current:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Current:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{
                                                     status.l.current.toFixed(2)
                                                 }}
                                                 A
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Power:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Power:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{
@@ -221,70 +217,67 @@
                                                     ).toFixed(2)
                                                 }}
                                                 W
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Enabled:</v-list-item-content
-                                            >
-                                            <v-list-item-action>
+                                            <span
+                                                >Enabled:</span>
+                                            <span class="ml-auto">
                                                 <v-switch
                                                     color="accent"
                                                     v-model="status.o.l"
-                                                    @change="
+                                                    @update:model-value="
                                                         toggle_out(
                                                             'load',
                                                             $event
                                                         )
                                                     "
+                                                    hide-details
                                                 ></v-switch>
-                                            </v-list-item-action>
+                                            </span>
                                         </v-list-item>
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                            <v-flex v-if="!isBatteryDevice" xs12 sm6 md4>
+                            </v-col>
+                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon size="24">
                                             {{ mdiSolarPanel }}
                                         </v-icon>
                                         <v-toolbar-title class="text-h6 pl-3">
                                             Panel
                                         </v-toolbar-title>
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Voltage:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Voltage:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{
                                                     status.p.voltage.toFixed(2)
                                                 }}
                                                 V
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Current:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Current:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{
                                                     status.p.current.toFixed(2)
                                                 }}
                                                 A
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Power:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Power:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{
@@ -294,124 +287,121 @@
                                                     ).toFixed(2)
                                                 }}
                                                 W
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                            <v-flex xs12 sm6 md4>
+                            </v-col>
+                            <v-col cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon size="24">
                                             {{ mdiElectricSwitch }}
                                         </v-icon>
                                         <v-toolbar-title class="text-h6 pl-3">
                                             Output
                                         </v-toolbar-title>
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Out1:</v-list-item-content
-                                            >
-                                            <v-list-item-action>
+                                            <span
+                                                >Out1:</span>
+                                            <span class="ml-auto">
                                                 <v-switch
                                                     color="accent"
                                                     v-model="status.o.o1"
-                                                    @change="
+                                                    @update:model-value="
                                                         toggle_out(
                                                             'out1',
                                                             $event
                                                         )
                                                     "
+                                                    hide-details
                                                 ></v-switch>
-                                            </v-list-item-action>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Out2:</v-list-item-content
-                                            >
-                                            <v-list-item-action>
+                                            <span
+                                                >Out2:</span>
+                                            <span class="ml-auto">
                                                 <v-switch
                                                     color="accent"
                                                     v-model="status.o.o2"
-                                                    @change="
+                                                    @update:model-value="
                                                         toggle_out(
                                                             'out2',
                                                             $event
                                                         )
                                                     "
+                                                    hide-details
                                                 ></v-switch>
-                                            </v-list-item-action>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Out3:</v-list-item-content
-                                            >
-                                            <v-list-item-action>
+                                            <span
+                                                >Out3:</span>
+                                            <span class="ml-auto">
                                                 <v-switch
                                                     color="accent"
                                                     v-model="status.o.o3"
-                                                    @change="
+                                                    @update:model-value="
                                                         toggle_out(
                                                             'out3',
                                                             $event
                                                         )
                                                     "
+                                                    hide-details
                                                 ></v-switch>
-                                            </v-list-item-action>
+                                            </span>
                                         </v-list-item>
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                            <v-flex v-if="!isBatteryDevice" xs12 sm6 md4>
+                            </v-col>
+                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon size="24">
                                             {{ mdiLightningBolt }}
                                         </v-icon>
                                         <v-toolbar-title class="text-h6 pl-3">
                                             Totals
                                         </v-toolbar-title>
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Generation:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Generation:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{ status.b.generation }} Wh
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Consumption:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Consumption:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{ status.b.consumption }} Wh
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
+                                            <span
                                                 >Total
-                                                Generation:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                                Generation:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{ status.b.total }} Wh
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                            <v-flex v-if="isBatteryDevice" xs12 sm6 md4>
+                            </v-col>
+                            <v-col v-if="isBatteryDevice" cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon
                                             :color="battery_color"
                                             size="24"
@@ -420,92 +410,81 @@
                                         <v-toolbar-title class="text-h6 pl-3"
                                             >Battery pack</v-toolbar-title
                                         >
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item
-                                            ><v-list-item-content
-                                                >Voltage:</v-list-item-content
-                                            ><v-list-item-content
+                                            ><span
+                                                >Voltage:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
                                                         status.bms.voltage
                                                     )
                                                 }}
-                                                V</v-list-item-content
-                                            ></v-list-item
+                                                V</span></v-list-item
                                         >
                                         <v-list-item
-                                            ><v-list-item-content
-                                                >Current:</v-list-item-content
-                                            ><v-list-item-content
+                                            ><span
+                                                >Current:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
                                                         status.bms.current
                                                     )
                                                 }}
-                                                A</v-list-item-content
-                                            ></v-list-item
+                                                A</span></v-list-item
                                         >
                                         <v-list-item
-                                            ><v-list-item-content
-                                                >Remaining:</v-list-item-content
-                                            ><v-list-item-content
+                                            ><span
+                                                >Remaining:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
                                                         status.bms.remaining
                                                     )
                                                 }}
-                                                Ah</v-list-item-content
-                                            ></v-list-item
+                                                Ah</span></v-list-item
                                         >
                                         <v-list-item
-                                            ><v-list-item-content
-                                                >Capacity:</v-list-item-content
-                                            ><v-list-item-content
+                                            ><span
+                                                >Capacity:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
                                                         status.bms.total
                                                     )
                                                 }}
-                                                Ah</v-list-item-content
-                                            ></v-list-item
+                                                Ah</span></v-list-item
                                         >
                                         <v-list-item
-                                            ><v-list-item-content
-                                                >Cycles:</v-list-item-content
-                                            ><v-list-item-content
+                                            ><span
+                                                >Cycles:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
                                                         status.bms.cycles,
                                                         0
                                                     )
-                                                }}</v-list-item-content
-                                            ></v-list-item
+                                                }}</span></v-list-item
                                         >
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                            <v-flex v-if="isBatteryDevice" xs12 sm6 md4>
+                            </v-col>
+                            <v-col v-if="isBatteryDevice" cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon size="24">{{
                                             mdiServer
                                         }}</v-icon>
                                         <v-toolbar-title class="text-h6 pl-3"
                                             >BMS</v-toolbar-title
                                         >
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item
-                                            ><v-list-item-content
+                                            ><span
                                                 >BMS
-                                                temperature:</v-list-item-content
-                                            ><v-list-item-content
+                                                temperature:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
@@ -513,56 +492,50 @@
                                                         1
                                                     )
                                                 }}
-                                                °C</v-list-item-content
-                                            ></v-list-item
+                                                °C</span></v-list-item
                                         >
                                         <v-list-item
-                                            ><v-list-item-content
+                                            ><span
                                                 >Ambient
-                                                temperatures:</v-list-item-content
-                                            ><v-list-item-content
+                                                temperatures:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatTemperatures(
                                                         status.bms
                                                             .ambientTemperatures
                                                     )
-                                                }}</v-list-item-content
-                                            ></v-list-item
+                                                }}</span></v-list-item
                                         >
                                         <v-list-item
-                                            ><v-list-item-content
+                                            ><span
                                                 >Heater
-                                                temperatures:</v-list-item-content
-                                            ><v-list-item-content
+                                                temperatures:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatTemperatures(
                                                         status.bms
                                                             .heaterTemperatures
                                                     )
-                                                }}</v-list-item-content
-                                            ></v-list-item
+                                                }}</span></v-list-item
                                         >
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                            <v-flex v-if="isBatteryDevice" xs12 sm6 md4>
+                            </v-col>
+                            <v-col v-if="isBatteryDevice" cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon size="24">{{
                                             mdiLightningBolt
                                         }}</v-icon>
                                         <v-toolbar-title class="text-h6 pl-3"
                                             >Limits</v-toolbar-title
                                         >
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item
-                                            ><v-list-item-content
+                                            ><span
                                                 >Charge
-                                                voltage:</v-list-item-content
-                                            ><v-list-item-content
+                                                voltage:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
@@ -570,14 +543,12 @@
                                                             .voltage
                                                     )
                                                 }}
-                                                V</v-list-item-content
-                                            ></v-list-item
+                                                V</span></v-list-item
                                         >
                                         <v-list-item
-                                            ><v-list-item-content
+                                            ><span
                                                 >Charge
-                                                current:</v-list-item-content
-                                            ><v-list-item-content
+                                                current:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
@@ -585,14 +556,12 @@
                                                             .current
                                                     )
                                                 }}
-                                                A</v-list-item-content
-                                            ></v-list-item
+                                                A</span></v-list-item
                                         >
                                         <v-list-item
-                                            ><v-list-item-content
+                                            ><span
                                                 >Discharge
-                                                voltage:</v-list-item-content
-                                            ><v-list-item-content
+                                                voltage:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
@@ -601,14 +570,12 @@
                                                             .voltage
                                                     )
                                                 }}
-                                                V</v-list-item-content
-                                            ></v-list-item
+                                                V</span></v-list-item
                                         >
                                         <v-list-item
-                                            ><v-list-item-content
+                                            ><span
                                                 >Discharge
-                                                current:</v-list-item-content
-                                            ><v-list-item-content
+                                                current:</span><span
                                                 class="align-end"
                                                 >{{
                                                     formatNumber(
@@ -617,23 +584,22 @@
                                                             .current
                                                     )
                                                 }}
-                                                A</v-list-item-content
-                                            ></v-list-item
+                                                A</span></v-list-item
                                         >
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                            <v-flex v-if="isBatteryDevice" xs12>
+                            </v-col>
+                            <v-col v-if="isBatteryDevice" cols="12">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon size="24">{{
                                             mdiBattery
                                         }}</v-icon>
                                         <v-toolbar-title class="text-h6 pl-3"
                                             >Cells</v-toolbar-title
                                         >
-                                    </v-app-bar>
-                                    <v-simple-table>
+                                    </v-card-title>
+                                    <v-table>
                                         <template v-slot:default>
                                             <thead>
                                                 <tr>
@@ -673,64 +639,55 @@
                                                 </tr>
                                             </tbody>
                                         </template>
-                                    </v-simple-table>
+                                    </v-table>
                                 </v-card>
-                            </v-flex>
-                            <v-flex v-if="!isBatteryDevice" xs12 sm6 md4>
+                            </v-col>
+                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon size="24">
                                             {{ mdiServer }}
                                         </v-icon>
                                         <v-toolbar-title class="text-h6 pl-3">
                                             Controller
                                         </v-toolbar-title>
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Temperature:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Temperature:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{ status.s.temperature }} °C
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >State:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >State:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{ system_state }}
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Error:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Error:</span>
+                                            <span
                                                 class="align-end"
                                             >
-                                                <v-chip-group column>
+                                                <div class="d-flex flex-wrap justify-end ga-1">
                                                     <v-tooltip
                                                         v-for="item in system_errors"
                                                         :key="item.error"
-                                                        bottom
+                                                        location="bottom"
                                                     >
-                                                        <template
-                                                            v-slot:activator="{
-                                                                on,
-                                                                attrs,
-                                                            }"
-                                                        >
+                                                        <template v-slot:activator="{ props }">
                                                             <v-chip
                                                                 color="accent"
-                                                                outlined
-                                                                v-bind="attrs"
-                                                                v-on="on"
+                                                                variant="outlined"
+                                                                v-bind="props"
                                                                 >{{
                                                                     item.error
                                                                 }}</v-chip
@@ -740,72 +697,70 @@
                                                             item.tooltip
                                                         }}</span>
                                                     </v-tooltip>
-                                                </v-chip-group>
-                                            </v-list-item-content>
+                                                </div>
+                                            </span>
                                         </v-list-item>
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                            <v-flex xs12 sm6 md4>
+                            </v-col>
+                            <v-col cols="12" sm="6" md="4">
                                 <v-card>
-                                    <v-app-bar flat color="rgba(0, 0, 0, 0)">
+                                    <v-card-title class="d-flex align-center">
                                         <v-icon size="24">
                                             {{ mdiInformation }}
                                         </v-icon>
                                         <v-toolbar-title class="text-h6 pl-3">
                                             Status
                                         </v-toolbar-title>
-                                    </v-app-bar>
+                                    </v-card-title>
                                     <v-list>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Uptime:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Uptime:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{
-                                                    status.uptime | sec_to_human
+                                                    sec_to_human(status.uptime)
                                                 }}
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >Heap:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >Heap:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{ status.heap }} bytes
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                         <v-list-item>
-                                            <v-list-item-content
-                                                >RSSI:</v-list-item-content
-                                            >
-                                            <v-list-item-content
+                                            <span
+                                                >RSSI:</span>
+                                            <span
                                                 class="align-end"
                                             >
                                                 {{ status.network.rssi }} dBm
-                                            </v-list-item-content>
+                                            </span>
                                         </v-list-item>
                                     </v-list>
                                 </v-card>
-                            </v-flex>
-                        </v-layout>
+                            </v-col>
+                        </v-row>
                     </template>
                     <template v-else>
                         <v-expansion-panels>
                             <v-expansion-panel>
-                                <v-expansion-panel-header>
+                                <v-expansion-panel-title>
                                     <v-row no-gutters>
                                         <v-col cols="4">Device</v-col>
                                     </v-row>
-                                </v-expansion-panel-header>
-                                <v-expansion-panel-content>
+                                </v-expansion-panel-title>
+                                <v-expansion-panel-text>
                                     <v-select
                                         v-model="config.dev.type"
                                         :items="deviceOptions"
+                                        item-title="text"
                                         label="Device type"
                                     ></v-select>
 
@@ -827,17 +782,8 @@
                                             v-for="control in config.dev
                                                 .outputControls"
                                             :key="control.label"
-                                            :set="
-                                                ((enabled =
-                                                    control.inputType !=
-                                                    'disabled'),
-                                                (inputType =
-                                                    inputTypes[
-                                                        control.inputType
-                                                    ]))
-                                            "
                                         >
-                                            <v-expansion-panel-header
+                                            <v-expansion-panel-title
                                                 class="pa-0"
                                             >
                                                 <v-row no-gutters>
@@ -846,7 +792,7 @@
                                                     }}</v-col>
                                                     <v-col
                                                         cols="8"
-                                                        class="text--secondary"
+                                                        class="text-medium-emphasis"
                                                     >
                                                         <v-row
                                                             no-gutters
@@ -854,33 +800,34 @@
                                                         >
                                                             <v-col cols="6">
                                                                 {{
-                                                                    enabled
+                                                                    control.inputType !== 'disabled'
                                                                         ? (control.inverted
                                                                               ? "On below "
                                                                               : "Off below ") +
-                                                                          `${control.range[0]}${inputType.unit}`
+                                                                          `${control.range[0]}${inputTypes[control.inputType].unit}`
                                                                         : "Disabled"
                                                                 }}
                                                             </v-col>
                                                             <v-col
                                                                 cols="6"
-                                                                v-if="enabled"
+                                                                v-if="control.inputType !== 'disabled'"
                                                             >
                                                                 {{
                                                                     (control.inverted
                                                                         ? "Off above "
                                                                         : "On above ") +
-                                                                    `${control.range[1]}${inputType.unit}`
+                                                                    `${control.range[1]}${inputTypes[control.inputType].unit}`
                                                                 }}
                                                             </v-col>
                                                         </v-row>
                                                     </v-col>
                                                 </v-row>
-                                            </v-expansion-panel-header>
-                                            <v-expansion-panel-content flat>
+                                            </v-expansion-panel-title>
+                                            <v-expansion-panel-text flat>
                                                 <v-select
                                                     v-model="control.inputType"
                                                     :items="inputOptions"
+                                                    item-title="text"
                                                 ></v-select>
                                                 <v-checkbox
                                                     v-model="control.inverted"
@@ -894,20 +841,21 @@
                                                     </template>
                                                 </v-checkbox>
                                                 <v-range-slider
+                                                    thumb-label
                                                     track-color="primary"
                                                     track-fill-color="primary"
-                                                    :disabled="!enabled"
+                                                    :disabled="control.inputType === 'disabled'"
                                                     v-model="control.range"
-                                                    :step="inputType.step"
-                                                    :min="inputType.min"
-                                                    :max="inputType.max"
+                                                    :step="inputTypes[control.inputType].step"
+                                                    :min="inputTypes[control.inputType].min"
+                                                    :max="inputTypes[control.inputType].max"
                                                 >
                                                     <template
                                                         v-slot:thumb-label="props"
                                                     >
-                                                        <v-icon dark>
+                                                        <v-icon>
                                                             {{
-                                                                props.value ==
+                                                                props.modelValue ==
                                                                 control.range[0]
                                                                     ? control.inverted
                                                                         ? mdiPowerPlug
@@ -918,60 +866,54 @@
                                                             }}
                                                         </v-icon>
                                                     </template>
-                                                    <template v-slot:prepend>
-                                                        <v-text-field
-                                                            v-model="
-                                                                control.range[0]
-                                                            "
-                                                            :step="
-                                                                inputType.step
-                                                            "
-                                                            class="mt-0 pt-0"
-                                                            hide-details
-                                                            single-line
-                                                            type="number"
-                                                            style="width: 55px"
-                                                        ></v-text-field>
-                                                    </template>
-                                                    <template v-slot:append>
-                                                        <v-text-field
-                                                            v-model="
-                                                                control.range[1]
-                                                            "
-                                                            :step="
-                                                                inputType.step
-                                                            "
-                                                            class="mt-0 pt-0"
-                                                            hide-details
-                                                            single-line
-                                                            type="number"
-                                                            style="width: 55px"
-                                                        ></v-text-field>
-                                                    </template>
                                                 </v-range-slider>
-                                            </v-expansion-panel-content>
-                                            <v-divider class="m-0"></v-divider>
+                                                <v-row class="mb-2">
+                                                    <v-col cols="6">
+                                                        <v-text-field
+                                                            v-model.number="control.range[0]"
+                                                            :label="control.inverted ? 'On below' : 'Off below'"
+                                                            :suffix="inputTypes[control.inputType].unit"
+                                                            :step="inputTypes[control.inputType].step"
+                                                            :disabled="control.inputType === 'disabled'"
+                                                            hide-details
+                                                            type="number"
+                                                        ></v-text-field>
+                                                    </v-col>
+                                                    <v-col cols="6">
+                                                        <v-text-field
+                                                            v-model.number="control.range[1]"
+                                                            :label="control.inverted ? 'Off above' : 'On above'"
+                                                            :suffix="inputTypes[control.inputType].unit"
+                                                            :step="inputTypes[control.inputType].step"
+                                                            :disabled="control.inputType === 'disabled'"
+                                                            hide-details
+                                                            type="number"
+                                                        ></v-text-field>
+                                                    </v-col>
+                                                </v-row>
+                                            </v-expansion-panel-text>
+                                            <v-divider></v-divider>
                                         </v-expansion-panel>
                                     </v-expansion-panels>
 
-                                    <v-btn @click="api_save_device"
+                                    <v-btn class="mt-4" @click="api_save_device"
                                         >Save Device config</v-btn
                                     >
-                                </v-expansion-panel-content>
+                                </v-expansion-panel-text>
                             </v-expansion-panel>
 
                             <v-expansion-panel>
-                                <v-expansion-panel-header v-slot="{ open }">
+                                <v-expansion-panel-title v-slot="{ expanded }">
                                     <v-row no-gutters>
                                         <v-col cols="4">WiFi</v-col>
-                                        <v-col cols="8" class="text--secondary">
+                                        <v-col cols="8" class="text-medium-emphasis">
                                             <v-fade-transition leave-absolute>
                                                 <v-row
-                                                    v-if="!open"
+                                                    v-if="!expanded"
                                                     no-gutters
                                                     style="width: 100%"
                                                 >
-                                                    <v-col cols="6">
+                                                    <v-col cols="12" sm="6">
                                                         {{
                                                             status.network
                                                                 .wifi_ap
@@ -981,7 +923,7 @@
                                                                 : "Client"
                                                         }}
                                                     </v-col>
-                                                    <v-col cols="6">
+                                                    <v-col cols="12" sm="6">
                                                         {{
                                                             status.network
                                                                 .wifi_ap
@@ -999,14 +941,15 @@
                                             </v-fade-transition>
                                         </v-col>
                                     </v-row>
-                                </v-expansion-panel-header>
-                                <v-expansion-panel-content>
+                                </v-expansion-panel-title>
+                                <v-expansion-panel-text>
                                     <v-select
                                         label="WiFi mode"
-                                        persisten-hint
-                                        @input="set_wifi_mode"
-                                        :value="wifi_mode"
+                                        persistent-hint
+                                        @update:model-value="set_wifi_mode"
+                                        :model-value="wifi_mode"
                                         :items="wifiOptions"
+                                        item-title="text"
                                     ></v-select>
 
                                     <template v-if="config.wifi.ap_enabled">
@@ -1067,35 +1010,34 @@
                                             ></v-text-field>
                                         </template>
                                     </template>
-                                    <v-btn @click="api_save_wifi"
+                                    <v-btn class="mt-4" @click="api_save_wifi"
                                         >Save WiFi config</v-btn
                                     >
-                                </v-expansion-panel-content>
+                                </v-expansion-panel-text>
                             </v-expansion-panel>
 
                             <v-expansion-panel>
-                                <v-expansion-panel-header v-slot="{ open }">
+                                <v-expansion-panel-title v-slot="{ expanded }">
                                     <v-row no-gutters>
                                         <v-col cols="4">MQTT</v-col>
-                                        <v-col cols="8" class="text--secondary">
+                                        <v-col cols="8" class="text-medium-emphasis">
                                             <v-fade-transition leave-absolute>
                                                 <v-row
-                                                    v-if="!open"
+                                                    v-if="!expanded"
                                                     no-gutters
                                                     style="width: 100%"
                                                 >
                                                     <v-col cols="6">
                                                         {{
-                                                            status.mqtt.status
-                                                                | capitalize
+                                                            capitalize(status.mqtt.status)
                                                         }}
                                                     </v-col>
                                                 </v-row>
                                             </v-fade-transition>
                                         </v-col>
                                     </v-row>
-                                </v-expansion-panel-header>
-                                <v-expansion-panel-content>
+                                </v-expansion-panel-title>
+                                <v-expansion-panel-text>
                                     <v-switch
                                         v-model="config.mqtt.enabled"
                                         :label="
@@ -1155,35 +1097,34 @@
                                         >
                                         </v-switch>
                                     </template>
-                                    <v-btn @click="api_save_mqtt"
+                                    <v-btn class="mt-4" @click="api_save_mqtt"
                                         >Save MQTT config</v-btn
                                     >
-                                </v-expansion-panel-content>
+                                </v-expansion-panel-text>
                             </v-expansion-panel>
 
                             <v-expansion-panel>
-                                <v-expansion-panel-header v-slot="{ open }">
+                                <v-expansion-panel-title v-slot="{ expanded }">
                                     <v-row no-gutters>
                                         <v-col cols="4">PVOutput</v-col>
-                                        <v-col cols="8" class="text--secondary">
+                                        <v-col cols="8" class="text-medium-emphasis">
                                             <v-fade-transition leave-absolute>
                                                 <v-row
-                                                    v-if="!open"
+                                                    v-if="!expanded"
                                                     no-gutters
                                                     style="width: 100%"
                                                 >
                                                     <v-col cols="6">
                                                         {{
-                                                            status.pvo.status
-                                                                | capitalize
+                                                            capitalize(status.pvo.status)
                                                         }}
                                                     </v-col>
                                                 </v-row>
                                             </v-fade-transition>
                                         </v-col>
                                     </v-row>
-                                </v-expansion-panel-header>
-                                <v-expansion-panel-content>
+                                </v-expansion-panel-title>
+                                <v-expansion-panel-text>
                                     <v-switch
                                         v-model="config.pvo.enabled"
                                         :label="
@@ -1209,20 +1150,20 @@
                                             v-model="config.pvo.time_offset"
                                         ></v-text-field>
                                     </template>
-                                    <v-btn @click="api_save_pvo"
+                                    <v-btn class="mt-4" @click="api_save_pvo"
                                         >Save PVOutput config</v-btn
                                     >
-                                </v-expansion-panel-content>
+                                </v-expansion-panel-text>
                             </v-expansion-panel>
 
                             <v-expansion-panel>
-                                <v-expansion-panel-header v-slot="{ open }">
+                                <v-expansion-panel-title v-slot="{ expanded }">
                                     <v-row no-gutters>
                                         <v-col cols="4">Software update</v-col>
-                                        <v-col cols="8" class="text--secondary">
+                                        <v-col cols="8" class="text-medium-emphasis">
                                             <v-fade-transition leave-absolute>
                                                 <v-row
-                                                    v-if="!open"
+                                                    v-if="!expanded"
                                                     no-gutters
                                                     style="width: 100%"
                                                 >
@@ -1235,13 +1176,14 @@
                                         </v-col>
                                         <v-progress-linear
                                             :active="ota_progress > 0"
-                                            v-model="ota_progress"
+                                            :model-value="ota_progress"
+                                            color="primary"
                                             absolute
-                                            bottom
+                                            location="bottom"
                                         ></v-progress-linear>
                                     </v-row>
-                                </v-expansion-panel-header>
-                                <v-expansion-panel-content>
+                                </v-expansion-panel-title>
+                                <v-expansion-panel-text>
                                     <v-file-input
                                         label="Select software binary to upload"
                                         accept=".bin, application/octet-stream"
@@ -1249,7 +1191,7 @@
                                         show-size
                                         name="data"
                                         required
-                                        @change="ota_file_changed"
+                                        @update:model-value="ota_file_changed"
                                     ></v-file-input>
                                     <v-btn
                                         title="Upload software"
@@ -1257,7 +1199,7 @@
                                     >
                                         submit
                                     </v-btn>
-                                </v-expansion-panel-content>
+                                </v-expansion-panel-text>
                             </v-expansion-panel>
                         </v-expansion-panels>
                     </template>
@@ -1269,6 +1211,7 @@
 
 <script>
 import { api_mixin } from "@/api_mixin";
+import { capitalize, sec_to_human } from "@/utils";
 import {
     mdiGithub,
     mdiCog,
@@ -1314,6 +1257,7 @@ export default {
             mdiLanDisconnect: mdiLanDisconnect,
 
             mdiSolarPanel: mdiSolarPanel,
+            mdiBattery: mdiBattery,
 
             mdiPowerPlug: mdiPowerPlug,
             mdiPowerPlugOff: mdiPowerPlugOff,
@@ -1411,7 +1355,9 @@ export default {
         },
 
         isBatteryDevice() {
-            return this.config.dev.type === "renogyBattery";
+            // Prefer the live type, config.dev.type may be an unsaved edit
+            const type = this.status.type ?? this.config.dev.type;
+            return type === "renogyBattery";
         },
 
         batterySoc() {
@@ -1520,21 +1466,20 @@ export default {
         },
 
         system_errors() {
-            if ((this.status.s.error & 0xffff0000) > 0) {
-                let errors = [];
-                let errorVal = 0x10000;
-                for (let i = 1; i <= 16; ++i) {
-                    if ((this.status.s.error & errorVal) > 0) {
-                        errors.push({
-                            error: `E${i}`,
-                            tooltip: this.controllerErrors[errorVal],
-                        });
-                    }
-                    errorVal = errorVal << 1;
+            const errors = [];
+            for (let i = 1; i <= 16; ++i) {
+                // >>> 0 keeps the value unsigned, otherwise E16 is negative
+                const flag = (1 << (15 + i)) >>> 0;
+                if ((this.status.s.error & flag) !== 0) {
+                    errors.push({
+                        error: `E${i}`,
+                        tooltip: this.controllerErrors[flag],
+                    });
                 }
-                return errors;
             }
-            return [{ error: "E0", tooltip: "No error" }];
+            return errors.length
+                ? errors
+                : [{ error: "E0", tooltip: "No error" }];
         },
 
         ota_progress() {
@@ -1544,6 +1489,8 @@ export default {
         },
     },
     methods: {
+        capitalize,
+        sec_to_human,
         formatNumber(value, digits = 2) {
             return typeof value === "number" ? value.toFixed(digits) : "—";
         },
@@ -1581,3 +1528,22 @@ export default {
     },
 };
 </script>
+
+<style>
+.v-list-item__content {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.v-list-item__content > span:last-child {
+    margin-left: auto;
+    text-align: right;
+}
+
+/* Let banner messages wrap instead of cutting them off on small screens */
+.v-banner.v-banner--one-line .v-banner-text {
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+}
+</style>

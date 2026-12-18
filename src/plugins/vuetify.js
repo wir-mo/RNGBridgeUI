@@ -1,21 +1,29 @@
-import Vue from 'vue';
-import Vuetify from 'vuetify/lib/framework';
+import "vuetify/styles";
+import { createVuetify } from "vuetify";
+import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
-// import colors from 'vuetify/lib/util/colors';
-
-Vue.use(Vuetify);
-
-export default new Vuetify({
+export default createVuetify({
+    defaults: {
+        VCheckbox: { color: "primary" },
+        VSwitch: { color: "primary" },
+    },
     theme: {
+        defaultTheme: "light",
         themes: {
             light: {
-                primary: '#4CAF50',
-                secondary: '#66BB6A',
-                accent: '#FFC107',
+                colors: {
+                    primary: "#4CAF50",
+                    secondary: "#66BB6A",
+                    accent: "#FFC107",
+                },
             },
         },
     },
     icons: {
-        iconfont: 'mdiSvg',
+        defaultSet: "mdi",
+        aliases,
+        sets: {
+            mdi,
+        },
     },
 });
