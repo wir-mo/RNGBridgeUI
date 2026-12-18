@@ -137,7 +137,7 @@
                                                 A
                                             </span>
                                         </v-list-item>
-                                        <v-list-item>
+                                        <v-list-item v-if="isControllerDevice">
                                             <span
                                                 >Temperature:</span>
                                             <span
@@ -149,7 +149,7 @@
                                     </v-list>
                                 </v-card>
                             </v-col>
-                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
+                            <v-col v-if="isControllerDevice" cols="12" sm="6" md="4">
                                 <v-card>
                                     <v-card-title class="d-flex align-center">
                                         <!-- <v-btn icon :color="status.o.l ? 'green' : 'red'"> -->
@@ -287,6 +287,86 @@
                                     </v-list>
                                 </v-card>
                             </v-col>
+                            <v-col v-if="isInverterDevice" cols="12" sm="6" md="4">
+                                <v-card>
+                                    <v-card-title class="d-flex align-center">
+                                        <v-icon size="24">{{ mdiTransmissionTower }}</v-icon>
+                                        <v-toolbar-title class="text-h6 pl-3">
+                                            AC input
+                                        </v-toolbar-title>
+                                    </v-card-title>
+                                    <v-list>
+                                        <v-list-item>
+                                            <span>Voltage:</span>
+                                            <span>{{ formatNumber(status.i.ivo, 1) }} V</span>
+                                        </v-list-item>
+                                        <v-list-item>
+                                            <span>Current:</span>
+                                            <span>{{ formatNumber(status.i.icu, 2) }} A</span>
+                                        </v-list-item>
+                                        <v-list-item>
+                                            <span>Frequency:</span>
+                                            <span>{{ formatNumber(status.i.ifr, 2) }} Hz</span>
+                                        </v-list-item>
+                                    </v-list>
+                                </v-card>
+                            </v-col>
+                            <v-col v-if="isInverterDevice" cols="12" sm="6" md="4">
+                                <v-card>
+                                    <v-card-title class="d-flex align-center">
+                                        <v-icon size="24">{{ mdiPowerSocket }}</v-icon>
+                                        <v-toolbar-title class="text-h6 pl-3">
+                                            AC output
+                                        </v-toolbar-title>
+                                    </v-card-title>
+                                    <v-list>
+                                        <v-list-item>
+                                            <span>Voltage:</span>
+                                            <span>{{ formatNumber(status.i.ovo, 1) }} V</span>
+                                        </v-list-item>
+                                        <v-list-item>
+                                            <span>Current:</span>
+                                            <span>{{ formatNumber(status.i.ocu, 2) }} A</span>
+                                        </v-list-item>
+                                        <v-list-item>
+                                            <span>Frequency:</span>
+                                            <span>{{ formatNumber(status.i.ofr, 2) }} Hz</span>
+                                        </v-list-item>
+                                        <v-list-item>
+                                            <span>Power:</span>
+                                            <span>{{ formatNumber(status.i.lpo, 0) }} W</span>
+                                        </v-list-item>
+                                        <v-list-item>
+                                            <span>Load:</span>
+                                            <span>{{ formatNumber(status.i.lpe, 0) }} %</span>
+                                        </v-list-item>
+                                    </v-list>
+                                </v-card>
+                            </v-col>
+                            <v-col v-if="isInverterDevice" cols="12" sm="6" md="4">
+                                <v-card>
+                                    <v-card-title class="d-flex align-center">
+                                        <v-icon size="24">{{ mdiServer }}</v-icon>
+                                        <v-toolbar-title class="text-h6 pl-3">
+                                            Inverter
+                                        </v-toolbar-title>
+                                    </v-card-title>
+                                    <v-list>
+                                        <v-list-item>
+                                            <span>Model:</span>
+                                            <span>{{ status.i.mo || '—' }}</span>
+                                        </v-list-item>
+                                        <v-list-item>
+                                            <span>State:</span>
+                                            <span>{{ inverter_state }}</span>
+                                        </v-list-item>
+                                        <v-list-item>
+                                            <span>Temperature:</span>
+                                            <span>{{ formatNumber(status.i.te, 1) }} °C</span>
+                                        </v-list-item>
+                                    </v-list>
+                                </v-card>
+                            </v-col>
                             <v-col cols="12" sm="6" md="4">
                                 <v-card>
                                     <v-card-title class="d-flex align-center">
@@ -352,7 +432,7 @@
                                     </v-list>
                                 </v-card>
                             </v-col>
-                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
+                            <v-col v-if="isControllerDevice" cols="12" sm="6" md="4">
                                 <v-card>
                                     <v-card-title class="d-flex align-center">
                                         <v-icon size="24">
@@ -637,7 +717,7 @@
                                     </v-table>
                                 </v-card>
                             </v-col>
-                            <v-col v-if="!isBatteryDevice" cols="12" sm="6" md="4">
+                            <v-col v-if="isControllerDevice" cols="12" sm="6" md="4">
                                 <v-card>
                                     <v-card-title class="d-flex align-center">
                                         <v-icon size="24">
@@ -769,6 +849,12 @@
                                         type="number"
                                         min="1"
                                         max="255"
+                                        :hint="
+                                            config.dev.type === 'renogyInverter'
+                                                ? 'Renogy inverters usually use address 32'
+                                                : ''
+                                        "
+                                        persistent-hint
                                         v-model="config.dev.address"
                                     ></v-text-field>
 
@@ -1246,6 +1332,8 @@ import {
     mdiElectricSwitch,
     mdiDownload,
     mdiLightningBolt,
+    mdiTransmissionTower,
+    mdiPowerSocket,
 } from "@mdi/js";
 
 export default {
@@ -1279,6 +1367,8 @@ export default {
             mdiDownload: mdiDownload,
 
             mdiLightningBolt: mdiLightningBolt,
+            mdiTransmissionTower: mdiTransmissionTower,
+            mdiPowerSocket: mdiPowerSocket,
 
             displaySettings: false,
             settingsPanel: undefined,
@@ -1297,6 +1387,10 @@ export default {
                 { text: "Renogy controller", value: "renogy" },
                 { text: "Renogy battery", value: "renogyBattery" },
                 { text: "Epever controller", value: "epever" },
+                {
+                    text: "Renogy inverter (experimental)",
+                    value: "renogyInverter",
+                },
             ],
 
             controllerErrors: {
@@ -1363,10 +1457,34 @@ export default {
             return this.config.wifi.ap_enabled ? "ap" : "client";
         },
 
-        isBatteryDevice() {
+        deviceType() {
             // Prefer the live type, config.dev.type may be an unsaved edit
-            const type = this.status.type ?? this.config.dev.type;
-            return type === "renogyBattery";
+            return this.status.type ?? this.config.dev.type;
+        },
+
+        isBatteryDevice() {
+            return this.deviceType === "renogyBattery";
+        },
+
+        isInverterDevice() {
+            return this.deviceType === "renogyInverter";
+        },
+
+        isControllerDevice() {
+            return !this.isBatteryDevice && !this.isInverterDevice;
+        },
+
+        inverter_state() {
+            return (
+                {
+                    0: "Charging deactivated",
+                    1: "Constant current",
+                    2: "Constant voltage",
+                    4: "Floating",
+                    6: "Battery activation",
+                    7: "Battery disconnecting",
+                }[this.status.i.st] ?? "Unknown state"
+            );
         },
 
         batterySoc() {

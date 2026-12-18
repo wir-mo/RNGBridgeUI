@@ -20,6 +20,8 @@ export const api_mixin = {
                 type: null,
                 // Installed software version
                 version: null,
+                // Inverter status
+                i: {},
                 uptime: 0,
                 heap: 0,
                 // MQTT status
@@ -199,6 +201,11 @@ export const api_mixin = {
                     const version = json["ver"];
                     if (version != null) {
                         this.status.version = version;
+                    }
+
+                    const inverter = json["i"];
+                    if (inverter != null) {
+                        this.status.i = inverter;
                     }
 
                     const deviceType = json["t"];
