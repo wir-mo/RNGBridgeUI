@@ -1,4 +1,5 @@
-import {createServer} from 'miragejs'
+import axios from 'axios'
+import {createServer, Response} from 'miragejs'
 
 // const startTime = Date.now()
 let status_data = {
@@ -78,7 +79,21 @@ let config_data
           },
       }
 
+/**
+ * Sends requests to other hosts directly instead of using the passthrough of Mirage.
+ *
+ * Mirage does not forward the loadend event axios is waiting for and does not support blobs.
+ */
+function bypassMockForOtherHosts() {
+    // Needs to be stored before Mirage replaces it
+    const env = { fetch: window.fetch.bind(window), Request: window.Request, Response: window.Response };
+    axios.interceptors.request.use((config) =>
+        /^https?:/.test(config.url) ? { ...config, adapter: 'fetch', env } : config
+    );
+}
+
 export function makeServer() {
+    bypassMockForOtherHosts();
     createServer({
         routes() {
             this.post('/api/control', (schema, request) => {
@@ -111,6 +126,8 @@ export function makeServer() {
 
             this.get('/api/config', () => { return config_data; });
 
+            this.post('/ota', () => new Response(500, {}, 'Not available on the development server'));
+
             // this.get('/api/status', () => {
             // 	status_data.uptime = (Date.now() - startTime) / 1000
             // 	return status_data
@@ -128,7 +145,6 @@ export function makeServer() {
             // });
 
             this.passthrough();
-            this.passthrough('https://raw.githubusercontent.com/**');
         },
     })
 }
